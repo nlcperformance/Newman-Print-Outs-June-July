@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newman Strong V2.2 | Lioness Protocol</title>
+    
+    <!-- React & Tailwind -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Print Styles */
+        @media print {
+            @page {
+                size: landscape; 
+                margin: 0.4cm;
+            }
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                background: white;
+            }
+            .page-break {
+                break-after: page;
+                page-break-after: always;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        
+        .font-brand {
+            font-family: 'Oswald', sans-serif;
+        }
+
+        .brand-red {
+            background-color: #D00000;
+        }
+        
+        .text-brand-red {
+            color: #D00000;
+        }
+
+        .border-brand-red {
+            border-color: #D00000;
+        }
+        
+        /* Custom Checkbox for print visibility */
+        .print-box {
+            width: 14px;
+            height: 14px;
+            border: 1.5px solid #4B5563;
+            display: inline-block;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- V2.2 ARMOR CIRCUIT DATA ---
+        const ARMOR_CIRCUIT = [
+            { name: "1. Tib Raises", reps: "20 reps", focus: "Builds ankle/Achilles armor against turf friction." },
+            { name: "2. SL Calf Raises", reps: "15/leg", focus: "Lower leg resilience and ankle stiffness." },
+            { name: "3. Cossack Squats", reps: "8/side", focus: "Unlocks adductors for multi-directional cutting." },
+            { name: "4. Lu Raises", reps: "15 reps", focus: "Unlocks and protects against shoulder impingement." },
+            { name: "5. Sprinter's Iso", reps: "20s/side", focus: "Glute/Hamstring synchronization prep." },
+            { name: "6. Stiff Leg Pogos", reps: "20 reps", focus: "Primes tendon elasticity and Achilles fast-twitch." },
+            { name: "7. Plyo Press-Ups", reps: "5-8 reps", focus: "Strict 3s eccentric descent. Force absorption." },
+            { name: "8. Wrist Ext. Isos", reps: "2x 20s", focus: "Rubber band. Bulletproofs lateral elbows." }
+        ];
+
+        // --- LIONESS DATA (June/July Macros) ---
+        const LIONESS_DATA = [
+            {
+                cohort: "U16 DEVELOPMENT SQUAD",
+                block: "PHASE 3: SUMMER POWER", 
+                day: "JUNE/JULY: STRENGTH & ROTATION", 
+                title: "MAIN LIFT SESSION",
+                subtitle: "Upgrading Strength Power & Rotational transfer via Landmines. Strict ACL prevention focus.",
+                type: "standard",
+                showMatrix: true,
+                exercises: [
+                    { name: "A. Broad Jumps", sets: "4", reps: "3", rpe: "MAX", rest: "90s", notes: "Power: Stick the landing silently for 2s (ACL Control)." },
+                    { name: "B1. Heavy Landmine Rotations", sets: "Matrix", reps: "Matrix", rpe: "8", rest: "Matrix", notes: "Core Power: Pivot at the hips, explosive transfer." },
+                    { name: "B2. Single-Arm Landmine Press", sets: "Matrix", reps: "Matrix", rpe: "8", rest: "Matrix", notes: "Strength Power: Drive hard through the legs. Lean into it." },
+                    { name: "C. Trap Bar Deadlift", sets: "Matrix", reps: "Matrix", rpe: "8-9", rest: "Matrix", notes: "Force: Fast off the floor. Knees OUT." },
+                    { name: "D1. Single-Leg RDLs", sets: "3", reps: "8/leg", rpe: "7", rest: "60s", notes: "ACL Focus: Hinge back, neutral spine." },
+                    { name: "D2. Towel Pull-Ups", sets: "3", reps: "8", rpe: "8", rest: "60s", notes: "Squeeze towel hard. Grip/shoulder health." },
+                    { name: "E1. Nordic Lowers", sets: "3", reps: "4", rpe: "MAX", rest: "60s", notes: "ACL Focus: Strict 5-second eccentric lowering." },
+                    { name: "E2. Copenhagen Planks", sets: "3", reps: "20s", rpe: "8", rest: "60s", notes: "Lock ribcage & build adductor resilience." }
+                ]
+            },
+            {
+                cohort: "Y12/13 ELITE SQUAD",
+                block: "PRE-SEASON POWER", 
+                day: "SESSION A: STRENGTH & ROTATION", 
+                title: "SUMMER ARMOR",
+                subtitle: "Building transverse plane power and total-body armor for contact dominance.",
+                type: "standard",
+                showMatrix: true,
+                exercises: [
+                    { name: "1. Heavy Landmine Rotations", sets: "3", reps: "6/side", rpe: "8", rest: "90s", notes: "Aggressive hip drive. Core stiff." },
+                    { name: "2. Trap Bar DL", sets: "3", reps: "5", rpe: "8", rest: "2-3m", notes: "Heavy but clean. Fast off the floor." },
+                    { name: "3. Landmine Press", sets: "3", reps: "5/arm", rpe: "8", rest: "90s", notes: "Superset with Pull Ups. Lock pelvis." },
+                    { name: "4. Pull Up / Row", sets: "3", reps: "8", rpe: "8", rest: "90s", notes: "Upper back volume. Squeeze lats." },
+                    { name: "5. Nordic Lowers", sets: "3", reps: "4", rpe: "MAX", rest: "60s", notes: "ACL Focus: Strict 5-second eccentric lowering." }
+                ]
+            },
+            {
+                cohort: "Y12/13 ELITE SQUAD",
+                block: "PRE-SEASON POWER", 
+                day: "SESSION B: ALACTIC ENGINE", 
+                title: "EXPLOSIVE CONDITIONING",
+                subtitle: "Zero lactic acid accumulation. Fast-twitch power development and structural resilience.",
+                type: "standard",
+                showMatrix: false,
+                exercises: [
+                    { name: "1. Med Ball Rotational Toss", sets: "4", reps: "5/side", rpe: "MAX", rest: "60s", notes: "Throw to break the wall. Pure rotational speed." },
+                    { name: "2. Lateral Skater Jumps", sets: "4", reps: "4/leg", rpe: "8", rest: "60s", notes: "Stick the landing. Knees OUT." },
+                    { name: "3. Heavy Suitcase Carries", sets: "3", reps: "20m/side", rpe: "8", rest: "60s", notes: "Anti-lateral flexion. Keep pelvis neutral." },
+                    { name: "4. Zone 2 Run/Bike", sets: "1", reps: "15m", rpe: "3-4", rest: "-", notes: "Active recovery and parasympathetic flush." }
+                ]
+            }
+        ];
+
+
+        // --- UI COMPONENTS ---
+
+        const V2Header = () => (
+            <div className="border-b-4 border-black pb-2 mb-3 mt-1">
+                <div className="flex justify-between items-end">
+                    <div>
+                        <h1 className="font-brand text-4xl font-bold uppercase tracking-tighter text-black leading-none">Newman<span className="text-brand-red">Rugby</span></h1>
+                        <h2 className="font-brand text-lg text-gray-500 tracking-widest uppercase mt-1">Academy Protocol V2.2 // Clinically Optimized</h2>
+                    </div>
+                    <div className="text-right">
+                        <div className="bg-black text-white px-3 py-1 text-xs font-bold tracking-widest uppercase inline-block mb-1">
+                            The Four Pillars
+                        </div>
+                        <p className="text-[10px] font-bold text-gray-600 uppercase">1. Sleep // 2. Strength // 3. Nutrition // 4. Stress Mgt.</p>
+                        <p className="text-[9px] text-gray-400 italic">"Without these, performance is irrelevant."</p>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const V2Tracker = ({ data }) => (
+            <div className="grid grid-cols-12 gap-2 mb-3">
+                {/* Status (Made Bold & Clear) */}
+                <div className="col-span-3 bg-white border-2 border-black p-2 rounded shadow-sm">
+                    <div className="text-[11px] font-black text-black uppercase tracking-widest mb-1 border-b-2 border-black pb-1">01. Status Check</div>
+                    <div className="flex flex-col gap-1.5 mt-1">
+                        <label className="flex items-center gap-1.5 text-[10px] font-black text-green-700"><span className="print-box border-2 border-green-700"></span> GREEN (100% Load)</label>
+                        <label className="flex items-center gap-1.5 text-[10px] font-black text-amber-600"><span className="print-box border-2 border-amber-600"></span> AMBER (Modified)</label>
+                        <label className="flex items-center gap-1.5 text-[10px] font-black text-red-600"><span className="print-box border-2 border-red-600"></span> RED (Rehab Focus)</label>
+                    </div>
+                </div>
+
+                {/* Macrocycle */}
+                <div className="col-span-5 bg-gray-50 border border-gray-200 p-2 rounded">
+                    <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 border-b border-gray-200 pb-1">02. Macrocycle & Day</div>
+                    <div className="flex flex-wrap gap-1.5 mt-1">
+                        {['SEP', 'OCT', 'NOV', 'DEC', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG'].map(m => (
+                            <label key={m} className="flex items-center gap-1 text-[9px] font-semibold text-gray-700"><span className={`print-box w-2.5 h-2.5 ${(m === 'JUN' || m === 'JUL') ? 'bg-black' : ''}`}></span> {m}</label>
+                        ))}
+                    </div>
+                    <div className="flex gap-3 mt-2 pt-1 border-t border-gray-200">
+                        {['M', 'T', 'W', 'TH', 'F', 'S', 'SU'].map(d => (
+                            <label key={d} className="flex items-center gap-1 text-[9px] font-bold text-black"><span className="print-box w-2.5 h-2.5"></span> {d}</label>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Profile */}
+                <div className="col-span-4 bg-brand-red border border-brand-red p-2 rounded text-white flex flex-col justify-center">
+                    <div className="text-[10px] font-bold text-red-200 uppercase tracking-widest mb-1 border-b border-red-800 pb-1">03. Cohort & Phase</div>
+                    <div className="mt-1 mb-1">
+                        <div className="text-[14px] font-black tracking-widest uppercase leading-none mb-1">{data.cohort}</div>
+                        <div className="text-[10px] font-bold bg-white text-brand-red inline-block px-1.5 rounded-sm">{data.block}</div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const MandatoryWarmup = () => (
+            <div className="mb-4 border-2 border-black rounded-lg overflow-hidden">
+                <div className="bg-black text-white p-1.5 px-3 flex justify-between items-center">
+                    <h3 className="font-brand text-sm tracking-widest uppercase">MANDATORY STANDARDIZED WARM-UP</h3>
+                    <span className="text-xs font-bold text-red-400">7-MIN ARMOR CIRCUIT</span>
+                </div>
+                <div className="grid grid-cols-4 gap-0 bg-gray-200">
+                    {ARMOR_CIRCUIT.map((ex, i) => (
+                        <div key={i} className="bg-white p-1.5 border-[0.5px] border-gray-200 flex flex-col justify-between">
+                            <div className="flex items-start justify-between gap-1 mb-1">
+                                <span className="text-[10px] font-bold text-black leading-tight">{ex.name}</span>
+                                <span className="print-box w-3 h-3 flex-shrink-0 mt-0.5"></span>
+                            </div>
+                            <div>
+                                <span className="text-[9px] font-bold text-brand-red block mb-0.5 leading-none">{ex.reps}</span>
+                                <span className="text-[8px] text-gray-600 leading-none block">{ex.focus}</span>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const RepRangeGuide = () => (
+            <div className="mb-3 flex gap-3">
+                <div className="flex-1 border-[1.5px] border-black rounded p-2 bg-gray-50 flex items-center justify-between">
+                    <div>
+                        <div className="text-[11px] font-black uppercase tracking-widest text-black">🐗 The Maulers / Lioness (Forwards)</div>
+                        <div className="text-[9px] text-gray-600 font-medium mt-0.5">Contact Dominance & Work Capacity</div>
+                    </div>
+                    <div className="text-right">
+                        <div className="text-xs font-bold text-brand-red bg-red-100 px-1.5 rounded-sm inline-block border border-red-200">3-5 Sets &times; 5-8 Reps</div>
+                        <div className="text-[9px] font-bold text-gray-600 mt-0.5">60-90s Rest (Keep HR Up)</div>
+                    </div>
+                </div>
+                <div className="flex-1 border-[1.5px] border-black rounded p-2 bg-gray-50 flex items-center justify-between">
+                    <div>
+                        <div className="text-[11px] font-black uppercase tracking-widest text-black">⚡ The Jets / Panthers (Backs)</div>
+                        <div className="text-[9px] text-gray-600 font-medium mt-0.5">Speed Merchants & Max Force</div>
+                    </div>
+                    <div className="text-right">
+                        <div className="text-xs font-bold text-blue-700 bg-blue-100 px-1.5 rounded-sm inline-block border border-blue-200">4-5 Sets &times; 3-5 Reps</div>
+                        <div className="text-[9px] font-bold text-gray-600 mt-0.5">3-5 Mins Rest (CNS Recovery)</div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const StandardTable = ({ exercises }) => (
+            <div className="overflow-hidden rounded-lg border-2 border-gray-300">
+                <table className="w-full text-left border-collapse">
+                    <thead>
+                        <tr className="bg-gray-100 text-gray-700 uppercase text-[10px] tracking-widest border-b-2 border-gray-300">
+                            <th className="p-2 w-[28%]">Exercise (Lioness Protocol)</th>
+                            <th className="p-2 text-center w-16">Sets/Reps</th>
+                            <th className="p-2 text-center w-12">RPE</th>
+                            <th className="p-2 text-center w-16">Rest</th>
+                            <th className="p-2 text-center border-l border-gray-300 w-10">S1</th>
+                            <th className="p-2 text-center border-l border-gray-300 w-10">S2</th>
+                            <th className="p-2 text-center border-l border-gray-300 w-10">S3</th>
+                            <th className="p-2 text-center border-l border-gray-300 w-10">S4</th>
+                            <th className="p-2 w-20 border-l border-gray-300 text-center">Load (KG)</th>
+                        </tr>
+                    </thead>
+                    <tbody className="text-sm">
+                        {exercises.map((ex, idx) => (
+                            <tr key={idx} className={`${idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'} border-b border-gray-200`}>
+                                <td className="p-2 border-r border-gray-200 align-top">
+                                    <div className="font-bold text-black text-[11px] leading-tight">{ex.name}</div>
+                                    <div className="text-[9px] text-brand-red font-medium leading-tight mt-0.5">{ex.notes}</div>
+                                </td>
+                                <td className="p-1.5 text-center font-bold text-[11px] align-middle">
+                                    {ex.sets === 'Matrix' ? 
+                                        <span className="text-gray-400 italic">Select</span> : 
+                                        <span>{ex.sets} &times; {ex.reps}</span>
+                                    }
+                                </td>
+                                <td className="p-1.5 text-center font-bold text-gray-700 text-xs align-middle bg-gray-100">{ex.rpe}</td>
+                                <td className="p-1.5 text-center text-gray-500 text-[10px] align-middle">
+                                    {ex.rest === 'Matrix' ? <span className="italic">Select</span> : ex.rest}
+                                </td>
+                                <td className="p-1 border-l border-gray-200 text-center align-middle"><div className="w-5 h-5 border border-gray-400 mx-auto bg-white rounded-sm"></div></td>
+                                <td className="p-1 border-l border-gray-200 text-center align-middle"><div className="w-5 h-5 border border-gray-400 mx-auto bg-white rounded-sm"></div></td>
+                                <td className="p-1 border-l border-gray-200 text-center align-middle"><div className="w-5 h-5 border border-gray-400 mx-auto bg-white rounded-sm"></div></td>
+                                <td className="p-1 border-l border-gray-200 text-center align-middle"><div className="w-5 h-5 border border-gray-400 mx-auto bg-white rounded-sm"></div></td>
+                                <td className="p-1.5 border-l border-gray-200 text-center align-middle">
+                                    <div className="h-5 border-b border-gray-400 bg-transparent w-full"></div>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        );
+
+        const SheetV2 = ({ data }) => {
+            return (
+                <div className="print-container page-break relative w-full max-w-[1100px] mx-auto bg-white p-4 md:p-8 mb-8 shadow-xl print:shadow-none print:mb-0 border-t-[10px] border-black box-border flex flex-col justify-between" style={{height: "auto", minHeight: "19cm"}}>
+                    <div>
+                        <V2Header />
+                        <V2Tracker data={data} />
+                        <MandatoryWarmup />
+
+                        {/* Main Session Header */}
+                        <div className="flex items-center gap-3 mb-2 border-b-2 border-brand-red pb-1">
+                            <h2 className="font-brand text-2xl text-black uppercase leading-none">{data.day} <span className="text-gray-300 mx-1">|</span> <span className="text-brand-red">{data.title}</span></h2>
+                        </div>
+
+                        <p className="text-gray-600 font-medium text-[10px] mb-3 italic">{data.subtitle}</p>
+
+                        {data.showMatrix && <RepRangeGuide />}
+
+                        {/* Content Logic */}
+                        {data.type === 'standard' && <StandardTable exercises={data.exercises} />}
+                    </div>
+
+                    {/* Footer */}
+                    <div className="mt-4 flex gap-4 h-24 shrink-0">
+                        <div className="flex-1 border border-gray-300 rounded bg-gray-50 p-2 relative">
+                            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Coaching Notes & Adjustments</span>
+                            <div className="h-full flex items-end pb-1">
+                                <span className="text-[9px] text-gray-400 italic w-full text-center">(Record loads, PBs, or cycle phase modifications here)</span>
+                            </div>
+                        </div>
+                        
+                        {/* Wellness Check Box */}
+                        <div className="w-64 border-2 border-black rounded flex flex-col bg-white p-2 shadow-sm">
+                            <span className="text-[10px] font-bold text-black uppercase tracking-widest border-b border-gray-200 mb-2 pb-1 text-center">Wellness Check (Tick One)</span>
+                            <div className="flex flex-col gap-2 mt-0.5 pl-2">
+                                <label className="flex items-center gap-2 text-[10px] font-bold text-green-700 leading-none">
+                                    <span className="print-box border-green-700"></span> Feeling Good
+                                </label>
+                                <label className="flex items-center gap-2 text-[10px] font-bold text-amber-600 leading-none">
+                                    <span className="print-box border-amber-600"></span> Okay, but sore
+                                </label>
+                                <label className="flex items-center gap-2 text-[10px] font-bold text-brand-red leading-none">
+                                    <span className="print-box border-brand-red"></span> Broken (Need to see you)
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            return (
+                <div className="pb-10">
+                    <div className="no-print bg-gray-900 text-white p-6 text-center mb-8 border-b-4 border-brand-red">
+                        <h2 className="text-2xl font-brand uppercase tracking-widest mb-1">Newman Strong V2.2 Database</h2>
+                        <p className="text-sm text-gray-400 mb-4">Lioness Protocol (June/July) | Press CMD+P to print. Enable "Background Graphics".</p>
+                        <button onClick={() => window.print()} className="bg-brand-red hover:bg-red-700 text-white font-bold py-2 px-6 rounded transition tracking-widest uppercase text-sm">
+                            Print Protocol Book
+                        </button>
+                    </div>
+
+                    {LIONESS_DATA.map((session, i) => (
+                        <SheetV2 key={`lion-${i}`} data={session} />
+                    ))}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
